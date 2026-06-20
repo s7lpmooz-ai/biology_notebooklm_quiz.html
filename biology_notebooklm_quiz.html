@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Biology & Histology — Smart Quiz</title>
+<style>
+:root{
+  --ink:#0f1f2e;
+  --ink2:#3a5169;
+  --mist:#f2f6fa;
+  --surface:#ffffff;
+  --rule:#d6e4ee;
+  --teal:#1a7f8e;
+  --teal-lt:#e6f5f7;
+  --teal-dk:#115f6b;
+  --gold:#c8881a;
+  --gold-lt:#fdf4e3;
+  --green:#1d8a5e;
+  --green-lt:#e6f6ef;
+  --red:#c0392b;
+  --red-lt:#fdecea;
+  --shadow:0 2px 16px rgba(15,31,46,.10);
+  --radius:12px;
+  --radius-sm:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--mist);
+  color:var(--ink);
+  min-height:100vh;
+  padding:0 0 60px;
+  line-height:1.55;
+}
+
+/* ── Top bar ── */
+.topbar{
+  background:var(--teal);
+  color:#fff;
+  padding:14px 24px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:0 2px 12px rgba(26,127,142,.35);
+}
+.topbar-icon{font-size:22px;line-height:1}
+.topbar-title{font-size:15px;font-weight:700;letter-spacing:.3px}
+.topbar-sub{font-size:12px;opacity:.75;margin-top:1px}
+.topbar-spacer{flex:1}
+.topbar-badge{
+  background:rgba(255,255,255,.18);
+  border-radius:50px;
+  padding:4px 12px;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+/* ── Progress ── */
+.progress-shell{
+  background:var(--surface);
+  border-bottom:1px solid var(--rule);
+  padding:12px 24px;
+}
+.progress-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:7px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink2);
+  letter-spacing:.4px;
+  text-transform:uppercase;
+}
+.progress-track{
+  height:5px;
+  background:var(--rule);
+  border-radius:50px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--teal),#28b8cc);
+  border-radius:50px;
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Main layout ── */
+.container{
+  max-width:720px;
+  margin:0 auto;
+  padding:32px 20px 0;
+}
+
+/* ── Category pill ── */
+.cat-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--teal-lt);
+  color:var(--teal-dk);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.9px;
+  text-transform:uppercase;
+  padding:4px 12px;
+  border-radius:50px;
+  margin-bottom:14px;
+  border:1px solid #b2dde3;
+}
+.cat-pill.tf{
+  background:var(--gold-lt);
+  color:#8a5c0a;
+  border-color:#e8c97a;
+}
+
+/* ── Question card ── */
+.q-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  animation:fadeUp .28s ease both;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.q-inner{padding:28px 28px 0}
+.q-number{
+  font-size:11px;
+  font-weight:700;
+  color:var(--teal);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+.q-text{
+  font-size:clamp(15px,2.3vw,17px);
+  font-weight:600;
+  color:var(--ink);
+  line-height:1.5;
+  margin-bottom:22px;
+}
+
+/* ── Options ── */
+.options{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:0 0 22px;
+}
+.opt-btn{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:13px 16px;
+  border:2px solid var(--rule);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  cursor:pointer;
+  text-align:left;
+  font-size:14.5px;
+  color:var(--ink);
+  transition:border-color .15s,background .15s,transform .1s;
+  width:100%;
+}
+.opt-btn:hover:not(:disabled){
+  border-color:var(--teal);
+  background:#f0fafc;
+  transform:translateX(3px);
+}
+.opt-btn:disabled{cursor:default;transform:none}
+.opt-letter{
+  flex-shrink:0;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:var(--mist);
+  border:2px solid var(--rule);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:800;
+  color:var(--ink2);
+  transition:background .15s,border-color .15s,color .15s;
+}
+.opt-btn.selected .opt-letter{
+  background:var(--teal);
+  border-color:var(--teal);
+  color:#fff;
+}
+.opt-btn.selected{
+  border-color:var(--teal);
+  background:var(--teal-lt);
+}
+.opt-btn.correct-reveal{
+  border-color:var(--green);
+  background:var(--green-lt);
+}
+.opt-btn.correct-reveal .opt-letter{
+  background:var(--green);
+  border-color:var(--green);
+  color:#fff;
+}
+.opt-btn.wrong-reveal{
+  border-color:var(--red);
+  background:var(--red-lt);
+}
+.opt-btn.wrong-reveal .opt-letter{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+}
+.opt-btn.dimmed{opacity:.45}
+
+/* ── Feedback box ── */
+.feedback-box{
+  margin:0 28px 28px;
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+  display:none;
+  animation:fadeUp .22s ease both;
+}
+.feedback-box.show{display:block}
+.feedback-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  font-size:14px;
+  font-weight:700;
+}
+.feedback-header .fb-icon{font-size:18px}
+.feedback-body{
+  padding:12px 16px 14px;
+  font-size:13.5px;
+  line-height:1.55;
+  color:var(--ink);
+}
+.feedback-box.correct .feedback-header{
+  background:var(--green);
+  color:#fff;
+}
+.feedback-box.correct .feedback-body{
+  background:var(--green-lt);
+  border:1px solid #a8dcc7;
+  border-top:none;
+}
+.feedback-box.wrong .feedback-header{
+  background:var(--red);
+  color:#fff;
+}
+.feedback-box.wrong .feedback-body{
+  background:var(--red-lt);
+  border:1px solid #f0b8b3;
+  border-top:none;
+}
+.explanation-label{
+  font-weight:700;
+  color:var(--ink2);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  margin-bottom:5px;
+}
+
+/* ── Action bar ── */
+.action-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 28px 20px;
+  border-top:1px solid var(--rule);
+  gap:12px;
+}
+.score-live{
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink2);
+  letter-spacing:.5px;
+}
+.score-live span{color:var(--green);font-size:15px}
+.btn{
+  padding:11px 26px;
+  border:none;
+  border-radius:var(--radius-sm);
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  letter-spacing:.2px;
+  transition:background .15s,transform .1s,box-shadow .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn-check{
+  background:var(--teal);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(26,127,142,.28);
+}
+.btn-check:hover:not(:disabled){
+  background:var(--teal-dk);
+  box-shadow:0 4px 14px rgba(26,127,142,.35);
+}
+.btn-check:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.btn-next{
+  background:var(--ink);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(15,31,46,.2);
+}
+.btn-next:hover{background:#1c3347}
+.btn-hidden{display:none}
+
+/* ── Results ── */
+#results{
+  display:none;
+  background:var(--surface);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:48px 36px;
+  text-align:center;
+  animation:fadeUp .35s ease both;
+}
+.result-trophy{font-size:58px;margin-bottom:16px}
+.result-score{
+  font-size:clamp(52px,11vw,80px);
+  font-weight:900;
+  color:var(--teal-dk);
+  line-height:1;
+  letter-spacing:-3px;
+}
+.result-score sub{
+  font-size:28px;
+  font-weight:700;
+  color:var(--ink2);
+  letter-spacing:-1px;
+  vertical-align:middle;
+}
+.result-pct{
+  font-size:20px;
+  font-weight:700;
+  color:var(--ink2);
+  margin:8px 0 22px;
+}
+.result-bar-wrap{max-width:340px;margin:0 auto 24px}
+.result-bar-track{
+  height:10px;
+  background:var(--rule);
+  border-radius:50px;
+  overflow:hidden;
+}
+.result-bar-fill{
+  height:100%;
+  border-radius:50px;
+  background:linear-gradient(90deg,var(--teal),var(--green));
+  transition:width 1.2s cubic-bezier(.4,0,.2,1);
+}
+.result-stats{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  margin-bottom:22px;
+  flex-wrap:wrap;
+}
+.stat{
+  background:var(--mist);
+  border-radius:var(--radius-sm);
+  padding:14px 22px;
+  min-width:100px;
+}
+.stat-n{
+  font-size:26px;
+  font-weight:800;
+}
+.stat-n.g{color:var(--green)}
+.stat-n.r{color:var(--red)}
+.stat-n.t{color:var(--teal)}
+.stat-l{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  font-weight:700;
+  color:var(--ink2);
+  margin-top:2px;
+}
+.result-msg{
+  font-size:15px;
+  line-height:1.6;
+  color:var(--ink2);
+  max-width:440px;
+  margin:0 auto 28px;
+}
+.btn-retake{
+  background:var(--teal);
+  color:#fff;
+  padding:14px 36px;
+  font-size:15px;
+  border-radius:var(--radius-sm);
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+  box-shadow:0 3px 12px rgba(26,127,142,.35);
+  transition:background .15s;
+}
+.btn-retake:hover{background:var(--teal-dk)}
+
+@media(max-width:520px){
+  .container{padding:20px 12px 0}
+  .q-inner{padding:20px 16px 0}
+  .options{padding:0 0 16px}
+  .opt-btn{padding:11px 13px;font-size:13.5px}
+  .feedback-box{margin:0 16px 20px}
+  .action-bar{padding:14px 16px 16px}
+  #results{padding:36px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-icon">🔬</div>
+  <div>
+    <div class="topbar-title">Biology &amp; Histology · Smart Quiz</div>
+    <div class="topbar-sub">Al-Azhar University — Faculty of Science</div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-badge" id="topbar-badge">100 Questions</div>
+</div>
+
+<div class="progress-shell">
+  <div class="progress-row">
+    <span id="prog-label">Question 1 of 100</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:1%"></div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Quiz -->
+  <div id="quiz-wrap">
+    <div class="cat-pill" id="cat-pill">Histology</div>
+    <div class="q-card">
+      <div class="q-inner">
+        <div class="q-number" id="q-number">Question 1 of 100</div>
+        <div class="q-text" id="q-text">Loading…</div>
+        <div class="options" id="options-list"></div>
+      </div>
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-header" id="feedback-header">
+          <span class="fb-icon" id="fb-icon"></span>
+          <span id="fb-title"></span>
+        </div>
+        <div class="feedback-body">
+          <div class="explanation-label">Explanation</div>
+          <div id="fb-explanation"></div>
+        </div>
+      </div>
+      <div class="action-bar">
+        <div class="score-live">Score <span id="live-score">0</span></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-check" id="btn-check" disabled>Check Answer</button>
+          <button class="btn btn-next btn-hidden" id="btn-next">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="result-trophy" id="r-icon">🏆</div>
+    <div class="result-score" id="r-score">0<sub>/100</sub></div>
+    <div class="result-pct" id="r-pct">0%</div>
+    <div class="result-bar-wrap">
+      <div class="result-bar-track">
+        <div class="result-bar-fill" id="r-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="result-stats">
+      <div class="stat"><div class="stat-n g" id="r-correct">0</div><div class="stat-l">Correct</div></div>
+      <div class="stat"><div class="stat-n r" id="r-wrong">0</div><div class="stat-l">Incorrect</div></div>
+      <div class="stat"><div class="stat-n t" id="r-pct2">0%</div><div class="stat-l">Score</div></div>
+    </div>
+    <p class="result-msg" id="r-msg"></p>
+    <button class="btn-retake" onclick="initQuiz()">↻ Retake Quiz</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  FULL QUESTION BANK — 50 MCQ + 50 T/F = 100 questions
+// ═══════════════════════════════════════════════════════
+const BANK = [
+
+// ── PART I: MCQ (Q1–50) ─────────────────────────────────────────────────
+
+{
+  cat:"Histology",
+  type:"mcq",
+  question:"Histology is defined as the microscopic study of:",
+  options:["Atoms","Tissues and organs","Celestial bodies","Chemical elements"],
+  correctAnswer:"Tissues and organs",
+  explanation:"Histology (from Greek 'histos' = tissue) is the branch of biology that examines the microstructure of biological tissues and organs using light and electron microscopy. It is essentially synonymous with microscopic anatomy."
+},
+{
+  cat:"Embryology",
+  type:"mcq",
+  question:"Which germ layer gives rise to the epidermis and the nervous system?",
+  options:["Endoderm","Mesoderm","Ectoderm","Pachyderm"],
+  correctAnswer:"Ectoderm",
+  explanation:"The ectoderm is the outermost of the three primary germ layers. It differentiates into the epidermis of the skin and the entire nervous system (brain, spinal cord, peripheral nerves) via a process called neurulation. 'Pachyderm' is not a germ layer."
+},
+{
+  cat:"Epithelial Tissue",
+  type:"mcq",
+  question:"The type of epithelium found in the urinary bladder that allows for stretching is:",
+  options:["Simple Squamous","Stratified Cuboidal","Transitional Epithelium","Pseudostratified"],
+  correctAnswer:"Transitional Epithelium",
+  explanation:"Transitional epithelium (urothelium) is uniquely designed to accommodate the expansion and contraction of the urinary bladder. Its cells change shape from cuboidal (when relaxed) to flattened (when stretched), making it the only tissue that can undergo this dramatic shape change."
+},
+{
+  cat:"Connective Tissue",
+  type:"mcq",
+  question:"The most abundant protein in the human body, found in connective tissue fibers, is:",
+  options:["Elastin","Keratin","Collagen","Hemoglobin"],
+  correctAnswer:"Collagen",
+  explanation:"Collagen constitutes approximately 25–35% of the body's total protein content, making it the most abundant protein in mammals. It forms the structural scaffold of connective tissues including skin, bone, tendons, and cartilage, providing tensile strength."
+},
+{
+  cat:"Connective Tissue",
+  type:"mcq",
+  question:"Which cell type in connective tissue is responsible for producing fibers and ground substance?",
+  options:["Adipocytes","Macrophages","Fibroblasts","Plasma cells"],
+  correctAnswer:"Fibroblasts",
+  explanation:"Fibroblasts are the principal cells of connective tissue. They synthesize and secrete collagen, elastin, reticular fibers, and proteoglycans that make up the extracellular matrix (ground substance). Macrophages are phagocytes, adipocytes store fat, and plasma cells produce antibodies."
+},
+{
+  cat:"Connective Tissue",
+  type:"mcq",
+  question:"Cartilage is characterized by having a rubbery matrix produced by:",
+  options:["Osteoblasts","Chondroblasts","Fibroblasts","Erythroblasts"],
+  correctAnswer:"Chondroblasts",
+  explanation:"Chondroblasts are the immature, actively secreting cells of cartilage that produce the rubbery extracellular matrix rich in type II collagen and chondroitin sulfate. Once surrounded by matrix, they mature into chondrocytes. Osteoblasts build bone, not cartilage."
+},
+{
+  cat:"Muscle Tissue",
+  type:"mcq",
+  question:"Skeletal muscle is distinguished by being:",
+  options:["Involuntary and non-striated","Voluntary and striated","Involuntary and striated","Voluntary and non-striated"],
+  correctAnswer:"Voluntary and striated",
+  explanation:"Skeletal muscle is under conscious (voluntary) control via somatic motor neurons, and displays visible cross-striations under the microscope due to the organized arrangement of actin and myosin filaments into sarcomeres. Cardiac muscle is striated but involuntary; smooth muscle is involuntary and non-striated."
+},
+{
+  cat:"Nervous Tissue",
+  type:"mcq",
+  question:"The basic functional unit of the nervous system is the:",
+  options:["Nephron","Neuron","Axon hillock","Nissl body"],
+  correctAnswer:"Neuron",
+  explanation:"The neuron is the fundamental structural and functional unit of the nervous system. It is specialized for receiving, integrating, and transmitting electrical signals (action potentials). The nephron is the functional unit of the kidney, while the axon hillock and Nissl bodies are parts of a neuron."
+},
+{
+  cat:"Nervous Tissue",
+  type:"mcq",
+  question:"In a neuron, Nissl bodies are primarily located in the:",
+  options:["Axon","Cell body (Perikaryon)","Myelin sheath","Node of Ranvier"],
+  correctAnswer:"Cell body (Perikaryon)",
+  explanation:"Nissl bodies (or Nissl substance) are clusters of rough endoplasmic reticulum (rER) and free ribosomes responsible for protein synthesis in the neuron. They are concentrated in the cell body (soma/perikaryon) and proximal dendrites, but are notably absent from the axon and axon hillock."
+},
+{
+  cat:"Cell Biology",
+  type:"mcq",
+  question:"The phase of the cell cycle where DNA replication occurs is:",
+  options:["G1 phase","G2 phase","S phase","M phase"],
+  correctAnswer:"S phase",
+  explanation:"DNA replication occurs during the S (Synthesis) phase of interphase. During this phase, each chromosome is duplicated to produce two identical sister chromatids joined at the centromere. G1 is a growth phase, G2 prepares for mitosis, and M phase is mitosis itself."
+},
+{
+  cat:"Cell Division",
+  type:"mcq",
+  question:"During which phase of mitosis do sister chromatids separate and move to opposite poles?",
+  options:["Prophase","Metaphase","Anaphase","Telophase"],
+  correctAnswer:"Anaphase",
+  explanation:"During Anaphase of mitosis, the cohesin proteins holding sister chromatids together are cleaved by separase, and the spindle fibers pull the now-separated chromatids toward opposite poles of the cell. This ensures each daughter cell receives an identical set of chromosomes."
+},
+{
+  cat:"Cell Division",
+  type:"mcq",
+  question:"The goal of meiosis is to produce daughter cells that are:",
+  options:["Genetically identical and diploid","Genetically unique and haploid","Genetically identical and haploid","Genetically unique and diploid"],
+  correctAnswer:"Genetically unique and haploid",
+  explanation:"Meiosis is a reductive division that produces four genetically unique haploid (n) gametes from a single diploid (2n) cell. Genetic uniqueness arises from crossing-over in Prophase I and independent assortment in Metaphase I. This halved chromosome number is restored at fertilization."
+},
+{
+  cat:"Cell Division",
+  type:"mcq",
+  question:"Crossing-over, which increases genetic diversity, occurs during:",
+  options:["Prophase II","Metaphase I","Prophase I (Pachytene)","Anaphase I"],
+  correctAnswer:"Prophase I (Pachytene)",
+  explanation:"Crossing-over (recombination) between non-sister chromatids of homologous chromosomes occurs at the Pachytene sub-stage of Prophase I of meiosis, at structures called chiasmata. This exchange of genetic material between maternal and paternal chromosomes creates novel allele combinations."
+},
+{
+  cat:"Molecular Biology",
+  type:"mcq",
+  question:"The building blocks of DNA are:",
+  options:["Amino acids","Nucleotides","Fatty acids","Monosaccharides"],
+  correctAnswer:"Nucleotides",
+  explanation:"DNA is a polymer of deoxyribonucleotides. Each nucleotide consists of a deoxyribose sugar, a phosphate group, and one of four nitrogenous bases (Adenine, Thymine, Guanine, or Cytosine). Amino acids build proteins; fatty acids build lipids; monosaccharides build carbohydrates."
+},
+{
+  cat:"Molecular Biology",
+  type:"mcq",
+  question:"In the DNA double helix, Adenine (A) always pairs with:",
+  options:["Guanine (G)","Cytosine (C)","Thymine (T)","Uracil (U)"],
+  correctAnswer:"Thymine (T)",
+  explanation:"According to Chargaff's rules, in DNA the purine Adenine (A) always pairs with the pyrimidine Thymine (T) via two hydrogen bonds, and Guanine (G) pairs with Cytosine (C) via three hydrogen bonds. Uracil replaces Thymine only in RNA."
+},
+{
+  cat:"Molecular Biology",
+  type:"mcq",
+  question:"The 'Central Dogma' of molecular biology describes the flow of information as:",
+  options:["RNA → DNA → Protein","Protein → RNA → DNA","DNA → RNA → Protein","DNA → Protein → RNA"],
+  correctAnswer:"DNA → RNA → Protein",
+  explanation:"The Central Dogma, proposed by Francis Crick in 1958, states that genetic information flows from DNA (via transcription) to RNA, and from RNA (via translation) to Protein. This one-way flow (with the exception of reverse transcription by retroviruses) is fundamental to all life."
+},
+{
+  cat:"Cell Biology",
+  type:"mcq",
+  question:"Which organelle is known as the 'powerhouse of the cell'?",
+  options:["Golgi apparatus","Lysosome","Mitochondria","Ribosome"],
+  correctAnswer:"Mitochondria",
+  explanation:"Mitochondria are the sites of aerobic cellular respiration and oxidative phosphorylation, producing the majority of the cell's ATP (adenosine triphosphate) via the electron transport chain on their inner membrane. They have their own DNA and are believed to have originated from an ancient endosymbiotic event."
+},
+{
+  cat:"Cell Biology",
+  type:"mcq",
+  question:"Ribosomes are primarily responsible for the synthesis of:",
+  options:["Lipids","Carbohydrates","Proteins","Nucleic acids"],
+  correctAnswer:"Proteins",
+  explanation:"Ribosomes are the molecular machines of protein synthesis (translation). They read the mRNA sequence and catalyze the formation of peptide bonds between amino acids brought by tRNA. They exist in the cytosol (free ribosomes) or attached to the rough ER (membrane-bound ribosomes)."
+},
+{
+  cat:"Cell Biology",
+  type:"mcq",
+  question:"The largest organelle in a eukaryotic cell, containing genetic material, is the:",
+  options:["Vacuole","Nucleus","Endoplasmic Reticulum","Chloroplast"],
+  correctAnswer:"Nucleus",
+  explanation:"The nucleus is typically the largest organelle in a eukaryotic cell and serves as the cell's control center. It contains the cell's DNA organized into chromosomes, and is the site of DNA replication and RNA transcription. It is enclosed by a double-layered nuclear envelope with pores."
+},
+{
+  cat:"Cell Biology",
+  type:"mcq",
+  question:"Which organelle contains acid hydrolases for intracellular digestion?",
+  options:["Centrioles","Mitochondria","Lysosomes","Smooth ER"],
+  correctAnswer:"Lysosomes",
+  explanation:"Lysosomes are membrane-bound organelles containing over 50 different acid hydrolase enzymes that function optimally at a pH of ~5. They break down (digest) worn-out organelles (autophagy), foreign material (heterophagy), and macromolecules including proteins, lipids, carbohydrates, and nucleic acids."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"Hematology is the study of:",
+  options:["Hormones","Insects","Blood and its disorders","Fossils"],
+  correctAnswer:"Blood and its disorders",
+  explanation:"Hematology is the branch of medicine and biology concerned with the physiology, pathology, diagnosis, and treatment of blood and blood-forming organs (bone marrow, spleen, lymph nodes). It encompasses the study of RBCs, WBCs, platelets, and conditions like anemia and leukemia."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"Which component makes up approximately 55% of the total blood volume?",
+  options:["Red Blood Cells","White Blood Cells","Platelets","Plasma"],
+  correctAnswer:"Plasma",
+  explanation:"Plasma constitutes approximately 55% of blood volume. It is the liquid, straw-colored component composed of about 92% water plus dissolved proteins (albumin, globulins, fibrinogen), glucose, hormones, electrolytes, and waste products. The remaining 45% is occupied by the cellular components (RBCs, WBCs, platelets)."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"Red blood cells (Erythrocytes) are unique because they lack a:",
+  options:["Cell membrane","Cytoplasm","Nucleus","Hemoglobin"],
+  correctAnswer:"Nucleus",
+  explanation:"Mature mammalian erythrocytes are anucleate (lack a nucleus) and also lack mitochondria and other membrane-bound organelles. This loss occurs during maturation from reticulocytes and maximizes the space available for hemoglobin, significantly increasing oxygen-carrying capacity."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"The normal lifespan of a healthy human red blood cell is about:",
+  options:["20 days","60 days","120 days","1 year"],
+  correctAnswer:"120 days",
+  explanation:"Human erythrocytes circulate for approximately 120 days (about 4 months) before being recognized as senescent and removed by macrophages in the spleen, liver, and bone marrow. Their lack of a nucleus prevents them from repairing DNA damage, limiting their functional lifespan."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"Anemia characterized by RBCs that are small and pale is classified as:",
+  options:["Normocytic Normochromic","Macrocytic Normochromic","Microcytic Hypochromic","Megaloblastic"],
+  correctAnswer:"Microcytic Hypochromic",
+  explanation:"Microcytic (small cells, MCV <80 fL) Hypochromic (pale, reduced MCHC) anemia is classically caused by iron-deficiency anemia or thalassemia. Without adequate iron, less hemoglobin is synthesized, producing smaller, paler red cells. Megaloblastic anemia features large cells due to B12/folate deficiency."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"Pernicious anemia is caused by a deficiency in:",
+  options:["Iron","Vitamin C","Vitamin B12","Folic acid"],
+  correctAnswer:"Vitamin B12",
+  explanation:"Pernicious anemia results from an autoimmune destruction of gastric parietal cells, which normally produce Intrinsic Factor (IF). Without IF, dietary Vitamin B12 (cobalamin) cannot be absorbed in the ileum. B12 is essential for DNA synthesis and red blood cell maturation; its deficiency causes megaloblastic anemia."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"In sickle cell anemia, the abnormal hemoglobin is called:",
+  options:["Hemoglobin A","Hemoglobin F","Hemoglobin S","Hemoglobin C"],
+  correctAnswer:"Hemoglobin S",
+  explanation:"Sickle cell anemia is caused by a point mutation (Glu→Val at position 6 of the β-globin chain) producing Hemoglobin S (HbS). Under low oxygen conditions, HbS polymerizes into rigid fibers that deform red cells into a characteristic sickle shape, causing vaso-occlusion and hemolysis."
+},
+{
+  cat:"Hematology",
+  type:"mcq",
+  question:"The main organ responsible for hematopoiesis in adults is the:",
+  options:["Liver","Spleen","Red Bone Marrow","Thymus"],
+  correctAnswer:"Red Bone Marrow",
+  explanation:"In adults, hematopoiesis (formation of all blood cellular components from pluripotent stem cells) occurs primarily in the red bone marrow of flat bones (sternum, ribs, vertebrae, pelvis, skull). During fetal development, the liver and spleen are the primary sites; the thymus produces T-lymphocytes only."
+},
+{
+  cat:"Biochemistry",
+  type:"mcq",
+  question:"Enzymes function as biological catalysts by:",
+  options:["Increasing activation energy","Lowering activation energy","Changing the reaction equilibrium","Consuming themselves in the reaction"],
+  correctAnswer:"Lowering activation energy",
+  explanation:"Enzymes are biological catalysts that speed up chemical reactions by lowering the activation energy (Ea) of the reaction — the energy required to initiate the reaction. They do this by stabilizing the transition state. Enzymes are not consumed in the reaction and do not alter the equilibrium constant."
+},
+{
+  cat:"Biochemistry",
+  type:"mcq",
+  question:"The non-protein component tightly bound to an enzyme is called a:",
+  options:["Coenzyme","Prosthetic group","Apoenzyme","Holoenzyme"],
+  correctAnswer:"Prosthetic group",
+  explanation:"A prosthetic group is a non-protein cofactor that is tightly (often covalently) and permanently bound to an enzyme. In contrast, a coenzyme is loosely and transiently bound. The protein portion alone is the apoenzyme; the complete, active enzyme with its cofactor is the holoenzyme."
+},
+{
+  cat:"Biochemistry",
+  type:"mcq",
+  question:"Which enzyme is used as a diagnostic indicator for acute pancreatitis?",
+  options:["Lipase","Trypsin","Alpha-Amylase","All of the above"],
+  correctAnswer:"All of the above",
+  explanation:"In acute pancreatitis, pancreatic enzymes leak into the blood. Serum lipase and amylase are both elevated and are key diagnostic markers. Trypsin (measured as trypsinogen in blood) also rises. Lipase is generally more specific and sensitive for pancreatitis than amylase. Hence all three are relevant indicators."
+},
+{
+  cat:"Endocrinology",
+  type:"mcq",
+  question:"Hormones are secreted by ductless glands known as:",
+  options:["Exocrine glands","Endocrine glands","Salivary glands","Sweat glands"],
+  correctAnswer:"Endocrine glands",
+  explanation:"Endocrine glands are ductless — they secrete hormones directly into the bloodstream or lymphatics for transport to distant target organs. Examples include the thyroid, adrenal glands, and pituitary. Exocrine glands (salivary, sweat) secrete via ducts onto epithelial surfaces."
+},
+{
+  cat:"Endocrinology",
+  type:"mcq",
+  question:"The 'Master Gland' that regulates other endocrine glands is the:",
+  options:["Thyroid","Adrenal","Anterior Pituitary","Pancreas"],
+  correctAnswer:"Anterior Pituitary",
+  explanation:"The anterior pituitary (adenohypophysis) is called the 'master gland' because it secretes tropic hormones (TSH, ACTH, FSH, LH, GH, Prolactin) that regulate the activity of other endocrine glands (thyroid, adrenal cortex, gonads). It is itself regulated by hypothalamic releasing and inhibiting hormones."
+},
+{
+  cat:"Endocrinology",
+  type:"mcq",
+  question:"Which hormone is synthesized in the hypothalamus but stored in the posterior pituitary?",
+  options:["Growth Hormone","Insulin","Oxytocin","Prolactin"],
+  correctAnswer:"Oxytocin",
+  explanation:"Oxytocin (and ADH/vasopressin) are peptide hormones synthesized by hypothalamic neurons in the paraventricular and supraoptic nuclei. They are transported along axons to the posterior pituitary (neurohypophysis) where they are stored and released. Growth hormone and prolactin are made by the anterior pituitary."
+},
+{
+  cat:"Taxonomy",
+  type:"mcq",
+  question:"Taxonomy was founded by:",
+  options:["Aristotle","John Ray","Carolus Linnaeus","Walter Flemming"],
+  correctAnswer:"Carolus Linnaeus",
+  explanation:"Carolus Linnaeus (Carl von Linné, 1707–1778) is regarded as the 'Father of Modern Taxonomy.' He formalized the binomial nomenclature system (genus + species) and laid out a hierarchical classification system in his landmark work 'Systema Naturae.' Walter Flemming discovered mitosis; Aristotle was an early natural philosopher."
+},
+{
+  cat:"Taxonomy",
+  type:"mcq",
+  question:"The correct hierarchical order of taxonomic ranks is:",
+  options:["Domain, Phylum, Kingdom...","Kingdom, Domain, Class...","Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species","Species, Genus, Family..."],
+  correctAnswer:"Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species",
+  explanation:"The correct hierarchy from broadest to most specific is: Domain → Kingdom → Phylum → Class → Order → Family → Genus → Species. A helpful mnemonic is 'Dear King Philip Came Over For Good Soup.' Domain is the highest and most inclusive rank in the modern three-domain system."
+},
+{
+  cat:"Taxonomy",
+  type:"mcq",
+  question:"In the scientific name 'Panthera pardus', 'Panthera' represents the:",
+  options:["Species","Genus","Family","Class"],
+  correctAnswer:"Genus",
+  explanation:"In Linnaean binomial nomenclature, the scientific name consists of two parts: the Genus name (capitalized, e.g., Panthera) and the species epithet (lowercase, e.g., pardus). 'Panthera pardus' is the leopard. The genus name always comes first and is written in italics or underlined."
+},
+{
+  cat:"Protozoology",
+  type:"mcq",
+  question:"Protozoa are characterized as being:",
+  options:["Multicellular","Unicellular eukaryotic organisms","Prokaryotic","Photosynthetic plants only"],
+  correctAnswer:"Unicellular eukaryotic organisms",
+  explanation:"Protozoa are unicellular (single-celled) eukaryotes, meaning they have a true membrane-bound nucleus and organelles. They are heterotrophic protists (though some, like Euglena, can be mixotrophic). They are neither multicellular animals nor prokaryotes like bacteria."
+},
+{
+  cat:"Protozoology",
+  type:"mcq",
+  question:"Trypanosoma is a parasite that causes:",
+  options:["Malaria","Sleeping Sickness","Anemia only","Influenza"],
+  correctAnswer:"Sleeping Sickness",
+  explanation:"Trypanosoma brucei causes African Sleeping Sickness (African trypanosomiasis), transmitted by the tsetse fly. It invades the central nervous system, causing neurological symptoms, sleep cycle disruption, coma, and eventually death. Malaria is caused by Plasmodium; Influenza is a viral respiratory disease."
+},
+{
+  cat:"Protozoology",
+  type:"mcq",
+  question:"The mode of locomotion in Euglena is primarily by:",
+  options:["Cilia","Pseudopodia","Flagellum","Tentacles"],
+  correctAnswer:"Flagellum",
+  explanation:"Euglena is a flagellate protozoan that propels itself using a single long flagellum (with a shorter second flagellum present but often not used for locomotion). Cilia are used by Paramecium, pseudopodia by Amoeba, and tentacles by cnidarians — none of which apply to Euglena."
+},
+{
+  cat:"Invertebrate Zoology",
+  type:"mcq",
+  question:"Sponges belong to the Phylum:",
+  options:["Cnidaria","Porifera","Platyhelminthes","Protozoa"],
+  correctAnswer:"Porifera",
+  explanation:"Sponges belong to Phylum Porifera, named for their porous body wall ('pori' = pores, 'fera' = bearing). They are the simplest multicellular animals (Metazoa), lack true tissues and organs, and are sessile filter feeders. Water flows through pores (ostia), through a central cavity (spongocoel), and exits via the osculum."
+},
+{
+  cat:"Invertebrate Zoology",
+  type:"mcq",
+  question:"The flagellated cells lining the internal cavities of sponges are called:",
+  options:["Cnidocytes","Choanocytes","Amoebocytes","Pinacocytes"],
+  correctAnswer:"Choanocytes",
+  explanation:"Choanocytes (collar cells) are the flagellated cells lining the inner chambers of sponges. Their flagella beat to drive water through the sponge body, and their collar (of microvilli) traps food particles by phagocytosis. They are functionally similar to the choanoflagellates, the proposed ancestors of animals."
+},
+{
+  cat:"Invertebrate Zoology",
+  type:"mcq",
+  question:"Cnidarians are named after their stinging cells called:",
+  options:["Flame cells","Nematocysts/Cnidocytes","Spicules","Coloblasts"],
+  correctAnswer:"Nematocysts/Cnidocytes",
+  explanation:"The phylum Cnidaria is named after their defining characteristic: cnidocytes (stinging cells), which contain nematocysts — coiled, harpoon-like organelles that are explosively discharged to inject venom into prey or predators. This is the fastest cellular process known in biology. Flame cells are excretory cells in flatworms."
+},
+{
+  cat:"Invertebrate Zoology",
+  type:"mcq",
+  question:"An example of a Cnidarian that exhibits alternation of generations is:",
+  options:["Fasciola","Obelia","Taenia","Trypanosoma"],
+  correctAnswer:"Obelia",
+  explanation:"Obelia (colonial hydrozoan) is the classic example of metagenesis (alternation of generations) in cnidarians, alternating between a sessile colonial polyp stage (asexual) and a free-swimming medusa stage (sexual). Fasciola and Taenia are flatworm parasites; Trypanosoma is a protozoan."
+},
+{
+  cat:"Parasitology",
+  type:"mcq",
+  question:"Platyhelminthes are commonly known as:",
+  options:["Roundworms","Flatworms","Segmented worms","Ringworms"],
+  correctAnswer:"Flatworms",
+  explanation:"Platyhelminthes means 'flatworms' (Greek: 'platys' = flat, 'helminth' = worm). They are acoelomate, bilaterally symmetrical animals with a flattened body plan, which maximizes surface area for gas exchange (they lack a respiratory system). They include free-living planarians and parasitic flukes and tapeworms. Roundworms are Nematoda."
+},
+{
+  cat:"Parasitology",
+  type:"mcq",
+  question:"The basic excretory units in flatworms are:",
+  options:["Nephridia","Flame cells","Malpighian tubules","Kidneys"],
+  correctAnswer:"Flame cells",
+  explanation:"Flame cells (protonephridia) are the primitive excretory units of flatworms. Each flame cell has a tuft of beating cilia that resembles a flickering flame, which drives fluid through excretory tubules that open to the outside. They primarily regulate osmoregulation. Nephridia are found in annelids; Malpighian tubules in insects."
+},
+{
+  cat:"Parasitology",
+  type:"mcq",
+  question:"Fasciola hepatica commonly inhabits the:",
+  options:["Small intestine","Bloodstream","Bile ducts of the liver","Lungs"],
+  correctAnswer:"Bile ducts of the liver",
+  explanation:"Fasciola hepatica (liver fluke) is a trematode parasite that infects the bile ducts of the liver in its definitive host (sheep, cattle, humans). It causes fascioliasis, characterized by liver damage, bile duct inflammation (cholangitis), and obstruction. Its intermediate host is a freshwater snail of genus Lymnaea."
+},
+{
+  cat:"Parasitology",
+  type:"mcq",
+  question:"Which of the following is a 'Pork Tapeworm'?",
+  options:["Taenia saginata","Taenia solium","Schistosoma mansoni","Fasciola gigantica"],
+  correctAnswer:"Taenia solium",
+  explanation:"Taenia solium is the pork tapeworm; humans become infected by eating undercooked pork containing cysticerci (larval cysts). Its scolex bears both suckers AND hooks (armed). Taenia saginata is the beef tapeworm. Taenia solium is particularly dangerous because its larval stage can infect the human brain (neurocysticercosis)."
+},
+{
+  cat:"Parasitology",
+  type:"mcq",
+  question:"Schistosoma differs from other trematodes because it is:",
+  options:["Hermaphroditic","Sexually dimorphic (separate sexes)","Living in snails only","Non-parasitic"],
+  correctAnswer:"Sexually dimorphic (separate sexes)",
+  explanation:"Schistosoma (blood flukes) is unique among trematodes in being dioecious — having separate male and female individuals (sexually dimorphic). All other trematodes (flukes) are hermaphroditic (monoecious), possessing both male and female reproductive organs in a single worm. The male has a groove (gynaecophoric canal) that holds the female."
+},
+{
+  cat:"Parasitology",
+  type:"mcq",
+  question:"The beef tapeworm (Taenia saginata) scolex is described as:",
+  options:["Armed with hooks","Unarmed (hooks absent)","Having 2 suckers","Bilateral"],
+  correctAnswer:"Unarmed (hooks absent)",
+  explanation:"Taenia saginata (beef tapeworm) has an UNARMED scolex — it possesses four muscular suckers but NO rostellum with hooks. This distinguishes it from Taenia solium (pork tapeworm) which is ARMED with a rostellum bearing two rows of hooks in addition to four suckers. The scolex is the attachment organ at the anterior end."
+},
+
+// ── PART II: TRUE/FALSE (Q51–100) ──────────────────────────────────────
+
+{
+  cat:"Histology",
+  type:"tf",
+  question:"Histology is often referred to as microscopic anatomy.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"This is correct. Histology and microscopic anatomy are used interchangeably, as both refer to the study of tissue structure at the microscopic level using techniques like light and electron microscopy and histological staining."
+},
+{
+  cat:"Histology",
+  type:"tf",
+  question:"Keratinocytes make up about 10% of all skin cells.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Keratinocytes are the predominant cell type of the epidermis, comprising approximately 90–95% of all epidermal cells, not 10%. They produce keratin, a fibrous structural protein that provides a waterproof barrier. The remaining cells are melanocytes, Langerhans cells, and Merkel cells."
+},
+{
+  cat:"Embryology",
+  type:"tf",
+  question:"Mesoderm gives rise to muscle, bone, and blood.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. The mesoderm, the middle germ layer, differentiates into muscle (all three types), bone, cartilage, blood and blood vessels (hematopoietic tissue), the kidneys, and the dermis of the skin. The ectoderm forms the nervous system and epidermis; the endoderm forms the gut lining."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"Red blood cells (RBCs) occupy 99.9% of all blood cells.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Essentially correct. Erythrocytes (RBCs) are by far the most numerous blood cells, comprising over 99% of all formed elements. A microliter of blood contains ~4.5–5.5 million RBCs but only ~4,000–11,000 WBCs and ~150,000–400,000 platelets, making RBCs numerically dominant by a factor of 600–700:1 over WBCs."
+},
+{
+  cat:"Epithelial Tissue",
+  type:"tf",
+  question:"Simple epithelium consists of multiple layers of cells.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Simple epithelium consists of a SINGLE layer of cells, all resting on a basement membrane. This contrasts with stratified epithelium, which has multiple layers. Simple epithelium is specialized for absorption, secretion, and filtration (e.g., simple squamous in alveoli, simple columnar in gut)."
+},
+{
+  cat:"Cell Biology",
+  type:"tf",
+  question:"Mitochondria are power generators that convert nutrients into ATP.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Mitochondria perform cellular respiration, oxidizing carbohydrates, fats, and proteins through the Krebs cycle and oxidative phosphorylation to produce ATP — the cell's universal energy currency. This is why they are called the 'powerhouses of the cell.'"
+},
+{
+  cat:"Epithelial Tissue",
+  type:"tf",
+  question:"Stratified squamous epithelium is named after the shape of its apical (surface) cells.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. In stratified epithelia, the classification is based on the morphology of the cells at the free (apical) surface, not the basal layer. Stratified squamous epithelium has flattened (squamous) cells at the surface; the deeper layers may be cuboidal or columnar."
+},
+{
+  cat:"Cell Biology",
+  type:"tf",
+  question:"Plant cells have smaller vacuoles than animal cells.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false — it is the opposite. Plant cells typically have ONE large central vacuole that can occupy up to 90% of the cell's volume, serving for storage and turgor pressure regulation. Animal cells have only small, numerous vacuoles used for temporary storage, endocytosis, or excretion."
+},
+{
+  cat:"Epithelial Tissue",
+  type:"tf",
+  question:"Pseudostratified epithelium has all cells reaching the free surface.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. In pseudostratified epithelium, ALL cells contact the basement membrane, but NOT all cells reach the free (apical) surface — hence it appears stratified but is actually a single layer. The nuclei at different heights create the false impression of multiple layers. It lines the trachea and upper respiratory tract."
+},
+{
+  cat:"Cell Biology",
+  type:"tf",
+  question:"The cell wall is found in both animal and plant cells.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Cell walls are found in plant cells (made of cellulose), fungi (chitin), and prokaryotes (peptidoglycan), but NOT in animal cells. Animal cells have only a plasma membrane (phospholipid bilayer) as their outer boundary. This is a fundamental distinction between plant and animal cells."
+},
+{
+  cat:"Connective Tissue",
+  type:"tf",
+  question:"Connective tissue is the most abundant tissue type in the body.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Connective tissue is the most widely distributed and abundant tissue type in the human body. It includes diverse forms such as loose and dense connective tissue, cartilage, bone, blood, and adipose tissue. It binds, supports, protects, and fills spaces between other tissues and organs."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"Plasma contains water, proteins, and electrolytes.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Blood plasma is approximately 92% water, 7–8% proteins (albumin, globulins, fibrinogen, clotting factors), and the remainder consists of electrolytes (Na⁺, K⁺, Ca²⁺, Cl⁻), nutrients, hormones, gases, and waste products. Albumin is the most abundant plasma protein."
+},
+{
+  cat:"Connective Tissue",
+  type:"tf",
+  question:"Collagen fibers are also known as yellow fibers.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Collagen fibers are also known as 'white fibers' because of their white-gray appearance in fresh tissue. It is ELASTIC fibers (composed of elastin) that are also called 'yellow fibers' due to their yellowish appearance in fresh, unstained tissue. Elastic fibers provide recoil/stretchability."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"Serum is plasma that contains all clotting factors.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false — serum is plasma with clotting factors REMOVED (primarily fibrinogen and other coagulation proteins). When blood clots, these factors are consumed, leaving serum as the remaining liquid. Serum still contains antibodies, electrolytes, and other proteins, but lacks the coagulation proteins present in plasma."
+},
+{
+  cat:"Connective Tissue",
+  type:"tf",
+  question:"Adipocytes are specialized cells that store triglycerides.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Adipocytes (fat cells) are the primary cell type of adipose tissue. They are highly specialized for the synthesis and storage of triglycerides (neutral fats) within a large central lipid droplet. They serve as energy reserves, thermal insulation, and mechanical cushioning, and also function as an endocrine organ secreting leptin and adiponectin."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"RBCs get their energy by anaerobic oxidation of glucose.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Because mature RBCs lack mitochondria, they cannot perform aerobic respiration (oxidative phosphorylation). Instead, they rely exclusively on anaerobic glycolysis to generate ATP from glucose. This produces lactate as a byproduct and generates the ATP needed for ion pumps (Na⁺/K⁺-ATPase) and maintaining cell shape."
+},
+{
+  cat:"Connective Tissue",
+  type:"tf",
+  question:"Cartilage is highly vascularized with many blood vessels.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Cartilage is avascular — it contains NO blood vessels. Nutrients diffuse through the matrix from blood vessels in the surrounding perichondrium. This avascular nature explains why cartilage heals very slowly after injury and why chondrocytes have low metabolic activity."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"Normal WBC count ranges from 4,000 to 11,000 cells/mm³.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. The normal leukocyte (white blood cell) count in healthy adults ranges from 4,000–11,000 cells per microliter (mm³) of blood. Below 4,000 is called leukopenia (risk of infection); above 11,000 is leukocytosis (often indicating infection or inflammation). Leukemia causes dramatically elevated counts."
+},
+{
+  cat:"Muscle Tissue",
+  type:"tf",
+  question:"Cardiac muscle is under voluntary control.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Cardiac muscle is INVOLUNTARY — it contracts automatically and rhythmically without conscious control, regulated by the sinoatrial (SA) node (the heart's pacemaker) and modulated by the autonomic nervous system. Skeletal muscle is the primary voluntary muscle type under somatic motor control."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"Hematopoiesis refers to the formation of blood cellular components.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Hematopoiesis is the process by which all mature blood cells are formed from pluripotent hematopoietic stem cells (HSCs). In adults, this occurs in the red bone marrow and produces erythrocytes, leukocytes (all types), and thrombocytes (platelets). The process is regulated by cytokines like erythropoietin and colony-stimulating factors."
+},
+{
+  cat:"Nervous Tissue",
+  type:"tf",
+  question:"The axon hillock is a region in the neuron devoid of Nissl bodies.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. The axon hillock is the cone-shaped region of the cell body where the axon originates, and it is notably devoid of Nissl bodies (rER). It is the site where action potentials are initiated (it has the lowest threshold for depolarization due to the highest density of voltage-gated Na⁺ channels)."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"Iron deficiency is the most common cause of nutritional anemia.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Iron-deficiency anemia (IDA) is the most prevalent nutritional deficiency and the leading cause of anemia worldwide, affecting ~2 billion people. Iron is essential for hemoglobin synthesis; deficiency leads to microcytic hypochromic RBCs with reduced oxygen-carrying capacity."
+},
+{
+  cat:"Nervous Tissue",
+  type:"tf",
+  question:"Dendrites carry nerve impulses away from the cell body.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Dendrites carry signals TOWARD the cell body (afferent input), while AXONS carry impulses AWAY from the cell body (efferent output). This directional flow — dendrites in, axon out — is a fundamental principle of neuronal polarity and signal transmission."
+},
+{
+  cat:"Hematology",
+  type:"tf",
+  question:"Sickle cell anemia is an infectious disease caught from snails.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Sickle cell anemia is a GENETIC (autosomal recessive) disorder caused by a mutation in the HBB gene encoding the β-globin chain of hemoglobin — it is NOT infectious and is not caught from any animal. The disease that involves snails as intermediate hosts is schistosomiasis (bilharzia), a parasitic infection."
+},
+{
+  cat:"Cell Biology",
+  type:"tf",
+  question:"The cell cycle consists of Interphase and M phase.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. The cell cycle has two major phases: Interphase (comprising G1, S, and G2 sub-phases), during which the cell grows and replicates its DNA, and Mitotic (M) phase, which includes mitosis (nuclear division) and cytokinesis (cytoplasmic division). Interphase occupies ~90% of the total cycle time."
+},
+{
+  cat:"Biochemistry",
+  type:"tf",
+  question:"Enzymes increase the rate of reaction by raising the activation energy.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false — it is the opposite. Enzymes increase the rate of chemical reactions by LOWERING (not raising) the activation energy. They provide an alternative reaction pathway with a lower energy barrier, allowing more reactant molecules to reach the transition state at a given temperature."
+},
+{
+  cat:"Cell Biology",
+  type:"tf",
+  question:"DNA replication occurs during the G2 phase.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. DNA replication occurs during the S (Synthesis) phase of interphase, NOT G2. The G2 phase occurs AFTER the S phase and is a gap phase during which the cell checks for replication errors, continues to grow, and prepares for mitosis (synthesizing proteins like cyclin B for entry into M phase)."
+},
+{
+  cat:"Biochemistry",
+  type:"tf",
+  question:"Extreme temperatures can denature enzymes.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. High temperatures disrupt the weak non-covalent interactions (hydrogen bonds, hydrophobic interactions, van der Waals forces) that maintain the enzyme's three-dimensional tertiary structure. This irreversible unfolding (denaturation) destroys the active site geometry, abolishing enzyme activity. Most human enzymes denature above ~40–45°C."
+},
+{
+  cat:"Cell Division",
+  type:"tf",
+  question:"Karyokinesis refers to the division of the cytoplasm.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Karyokinesis refers to the division of the NUCLEUS (from Greek 'karyon' = nucleus). The division of the cytoplasm is called CYTOKINESIS (from 'kytos' = cell). In cell division, karyokinesis (mitosis/meiosis) precedes cytokinesis to ensure each daughter cell receives a complete nuclear genome."
+},
+{
+  cat:"Biochemistry",
+  type:"tf",
+  question:"The optimum pH for most enzymes is around neutral (pH 7).",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct for most cellular enzymes. The majority of intracellular enzymes have optimal activity around neutral pH (6.8–7.4), matching the physiological pH of cytoplasm. Notable exceptions include pepsin (optimum pH ~2 in the stomach) and trypsin (optimum pH ~8 in the small intestine)."
+},
+{
+  cat:"Cell Division",
+  type:"tf",
+  question:"In mitosis, daughter cells are genetically identical to the parent cell.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Mitosis is an equational division that produces two daughter cells that are genetically identical (same chromosome number and genetic composition) to the parent cell. This is because sister chromatids are separated and distributed equally. This is in contrast to meiosis, which produces genetically diverse haploid cells."
+},
+{
+  cat:"Endocrinology",
+  type:"tf",
+  question:"Steroid hormones are synthesized from cholesterol.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. All steroid hormones (glucocorticoids like cortisol, mineralocorticoids like aldosterone, sex steroids like estrogen, progesterone, and testosterone) are synthesized from cholesterol as the common precursor, primarily in the adrenal cortex and gonads. Their lipid-soluble nature allows them to diffuse through cell membranes and bind to intracellular receptors."
+},
+{
+  cat:"Cell Division",
+  type:"tf",
+  question:"Meiosis I is an equatorial division.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Meiosis I is a REDUCTIVE division (heterotypic division) — it separates homologous chromosome pairs, halving the chromosome number from 2n to n. Meiosis II is the equatorial (equational) division that separates sister chromatids, similar to mitosis. The term 'equatorial' means the chromosome number is maintained, which only applies to Meiosis II."
+},
+{
+  cat:"Endocrinology",
+  type:"tf",
+  question:"The posterior pituitary synthesizes its own hormones ADH and Oxytocin.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. The posterior pituitary (neurohypophysis) does NOT synthesize hormones. ADH (antidiuretic hormone/vasopressin) and Oxytocin are synthesized by neurons in the HYPOTHALAMUS (supraoptic and paraventricular nuclei), transported along axons, and merely STORED and RELEASED from the posterior pituitary."
+},
+{
+  cat:"Cell Division",
+  type:"tf",
+  question:"Synapsis occurs during the Zygotene stage of Prophase I.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. During the Zygotene sub-stage of Prophase I of meiosis, homologous chromosomes pair up in a process called synapsis, forming bivalents (tetrads). This pairing is mediated by the synaptonemal complex, a protein structure that holds homologs together, facilitating crossing-over which occurs at the subsequent Pachytene stage."
+},
+{
+  cat:"Taxonomy",
+  type:"tf",
+  question:"Aristotle is called the 'Father of Taxonomy'.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. CAROLUS LINNAEUS is called the 'Father of Modern Taxonomy' for formalizing binomial nomenclature and hierarchical classification. Aristotle is sometimes called the 'Father of Biology' or 'Father of Zoology' for his early classification work, but the formal title of Father of Taxonomy belongs to Linnaeus."
+},
+{
+  cat:"Cell Division",
+  type:"tf",
+  question:"Crossing-over results in genetic diversity.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Crossing-over (recombination) during Prophase I of meiosis exchanges segments of DNA between non-sister chromatids of homologous chromosomes. This creates new combinations of alleles on the recombinant chromosomes that differ from both parental chromosomes, generating genetic diversity in offspring."
+},
+{
+  cat:"Invertebrate Zoology",
+  type:"tf",
+  question:"Bilateral symmetry allows for division along a single plane into equal halves.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Bilateral symmetry (bilaterality) means the body can be divided along ONE plane (the sagittal/median plane) into two mirror-image halves (left and right). This body plan is associated with directional movement and is found in most animals including flatworms, insects, and vertebrates. Radial symmetry (cnidarians) allows for multiple planes of symmetry."
+},
+{
+  cat:"Cell Biology",
+  type:"tf",
+  question:"Human somatic cells have 23 chromosomes.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Human somatic (body) cells are DIPLOID and contain 46 chromosomes (23 pairs). The number 23 refers to the HAPLOID number (n), found in human gametes (sperm and eggs) after meiosis. The 46 chromosomes include 22 pairs of autosomes and one pair of sex chromosomes (XX or XY)."
+},
+{
+  cat:"Protozoology",
+  type:"tf",
+  question:"Protozoans are acellular (unicellular) animalcules.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Protozoa are described as acellular or unicellular organisms — their entire body consists of a single cell that performs all life functions (nutrition, respiration, excretion, reproduction). The term 'animalcule' (tiny animal) was historically used for microscopic organisms observed by early microscopists like Leeuwenhoek."
+},
+{
+  cat:"Molecular Biology",
+  type:"tf",
+  question:"Nucleotides are composed of a nitrogen base, sugar, and triphosphate.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is partially false. A NUCLEOTIDE consists of a nitrogenous base + a pentose sugar + ONE OR MORE phosphate groups. In the DNA/RNA polymer backbone, nucleotides are joined by phosphodiester bonds using monophosphate linkages. Free nucleotides like ATP have THREE phosphates, but the 'standard' definition of a nucleotide specifies a phosphate group (not necessarily triphosphate)."
+},
+{
+  cat:"Protozoology",
+  type:"tf",
+  question:"Euglena can perform photosynthesis in the presence of sunlight.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Euglena is a mixotrophic organism — it possesses chloroplasts containing chlorophyll and can perform photosynthesis in the presence of light (autotrophic). In the absence of light, it can switch to heterotrophic nutrition by absorbing organic molecules. This dual nutritional strategy places Euglena at the boundary between plants and animals."
+},
+{
+  cat:"Molecular Biology",
+  type:"tf",
+  question:"Purines include Adenine and Guanine and have a single-ring structure.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Adenine and Guanine are indeed PURINES, but purines have a DOUBLE-ring structure (a pyrimidine ring fused to an imidazole ring). PYRIMIDINES (Cytosine, Thymine, Uracil) are the bases with a single-ring structure. This is an important distinction for base-pairing rules in DNA and RNA."
+},
+{
+  cat:"Invertebrate Zoology",
+  type:"tf",
+  question:"Sponges belong to the subkingdom Eumetazoa.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Sponges (Porifera) belong to the subkingdom PARAZOA, not Eumetazoa. Parazoa includes animals that lack true tissues and a definite symmetry. All other animals (cnidarians, worms, arthropods, vertebrates, etc.) belong to Eumetazoa — the 'true animals' that possess true tissues and a body plan with definite symmetry."
+},
+{
+  cat:"Molecular Biology",
+  type:"tf",
+  question:"RNA is typically double-stranded.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. RNA is typically SINGLE-stranded, unlike DNA which is double-stranded. RNA's single-stranded nature allows it to fold into complex three-dimensional structures through intramolecular base-pairing (as in tRNA cloverleaf and ribozymes). The exception is double-stranded RNA found in some viruses (reoviruses, rotaviruses)."
+},
+{
+  cat:"Invertebrate Zoology",
+  type:"tf",
+  question:"Cnidarians exhibit radial symmetry.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Cnidarians (jellyfish, sea anemones, corals, hydra) exhibit radial symmetry — their body parts are arranged around a central axis, and the body can be divided into equal halves by ANY plane passing through this central axis. This symmetry is adapted to their sessile or slow-moving, non-directional lifestyle in aquatic environments."
+},
+{
+  cat:"Molecular Biology",
+  type:"tf",
+  question:"Translation is the process of converting RNA into a protein sequence.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Translation is the process by which ribosomes decode the nucleotide sequence of mRNA into a sequence of amino acids (polypeptide/protein). Transfer RNAs (tRNAs) carry amino acids to the ribosome, matching anticodons to mRNA codons. This is the second step of gene expression following transcription."
+},
+{
+  cat:"Parasitology",
+  type:"tf",
+  question:"Fasciola gigantica is commonly found in the bile ducts of mammals.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. Fasciola gigantica (giant liver fluke) infects the bile ducts and liver parenchyma of cattle, buffalo, sheep, and occasionally humans, particularly in tropical regions of Africa and Asia. It is larger than Fasciola hepatica but causes a similar disease (fascioliasis), transmitted through ingestion of aquatic vegetation contaminated with metacercariae."
+},
+{
+  cat:"Cell Biology",
+  type:"tf",
+  question:"The cell is the smallest basic unit of all living organisms.",
+  options:["True","False"],
+  correctAnswer:"True",
+  explanation:"Correct. This is the fundamental statement of Cell Theory, proposed by Schleiden and Schwann (1838–1839) and expanded by Virchow (1855). The cell is defined as the smallest unit of life capable of carrying out all essential biological functions independently. Viruses are not considered living because they cannot replicate independently."
+},
+{
+  cat:"Parasitology",
+  type:"tf",
+  question:"Taenia solium is known as the beef tapeworm.",
+  options:["True","False"],
+  correctAnswer:"False",
+  explanation:"This is false. Taenia solium is the PORK tapeworm (its intermediate host is the pig, Sus scrofa). The BEEF tapeworm is Taenia saginata (intermediate host: cattle). This distinction is important: T. solium is more dangerous because it can cause neurocysticercosis in humans when larval cysts develop in the brain."
+}
+
+]; // end BANK
+
+// ═══════════════════════════════════════════════
+//  FISHER-YATES SHUFFLE
+// ═══════════════════════════════════════════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let questions=[];
+let idx=0;
+let score=0;
+let answered=false;
+const LETTERS=['A','B','C','D'];
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+function initQuiz(){
+  // Shuffle question order
+  questions=shuffle(BANK).map(q=>{
+    if(q.type==='tf'){
+      // Keep True/False in standard order
+      return {...q};
+    } else {
+      // Shuffle MCQ options while tracking correct answer
+      const indexed=q.options.map((text,i)=>({text,isCorrect:text===q.correctAnswer}));
+      const shuffled=shuffle(indexed);
+      return{
+        ...q,
+        options:shuffled.map(o=>o.text),
+        correctAnswer:q.correctAnswer
+      };
+    }
+  });
+
+  idx=0;
+  score=0;
+  answered=false;
+
+  document.getElementById('quiz-wrap').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('live-score').textContent='0';
+
+  renderQuestion();
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER QUESTION
+// ═══════════════════════════════════════════════
+function renderQuestion(){
+  answered=false;
+  const q=questions[idx];
+  const total=questions.length;
+  const pct=Math.max(1,Math.round((idx/total)*100));
+
+  // Progress
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=`Question ${idx+1} of ${total}`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('topbar-badge').textContent=`${idx+1} / ${total}`;
+
+  // Category pill
+  const pill=document.getElementById('cat-pill');
+  pill.textContent=q.cat;
+  pill.className='cat-pill'+(q.type==='tf'?' tf':'');
+
+  // Number & question
+  document.getElementById('q-number').textContent=`Question ${idx+1} of ${total}`;
+  document.getElementById('q-text').textContent=q.question;
+
+  // Options
+  const list=document.getElementById('options-list');
+  list.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-letter">${q.type==='tf'?(opt==='True'?'T':'F'):LETTERS[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click',()=>selectOption(btn,opt));
+    list.appendChild(btn);
+  });
+
+  // Feedback box
+  const fb=document.getElementById('feedback-box');
+  fb.className='feedback-box';
+  fb.style.display='none';
+
+  // Buttons
+  const btnCheck=document.getElementById('btn-check');
+  const btnNext=document.getElementById('btn-next');
+  btnCheck.disabled=true;
+  btnCheck.className='btn btn-check';
+  btnCheck.style.display='';
+  btnNext.className='btn btn-next btn-hidden';
+
+  // Live score
+  document.getElementById('live-score').textContent=score;
+}
+
+// ═══════════════════════════════════════════════
+//  SELECT
+// ═══════════════════════════════════════════════
+function selectOption(clickedBtn,val){
+  if(answered)return;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  clickedBtn.classList.add('selected');
+  clickedBtn.dataset.value=val;
+  document.getElementById('btn-check').disabled=false;
+}
+
+// ═══════════════════════════════════════════════
+//  CHECK
+// ═══════════════════════════════════════════════
+document.getElementById('btn-check').addEventListener('click',()=>{
+  if(answered)return;
+  const selectedBtn=document.querySelector('.opt-btn.selected');
+  if(!selectedBtn)return;
+  answered=true;
+
+  const q=questions[idx];
+  const chosen=selectedBtn.dataset.value;
+  const isCorrect=chosen===q.correctAnswer;
+  if(isCorrect)score++;
+
+  // Reveal options
+  document.querySelectorAll('.opt-btn').forEach(btn=>{
+    const val=btn.dataset.value||btn.querySelector('span:last-child').textContent;
+    const text=btn.querySelector('span:last-child').textContent;
+    if(text===q.correctAnswer){
+      btn.classList.add('correct-reveal');
+    } else if(btn===selectedBtn&&!isCorrect){
+      btn.classList.add('wrong-reveal');
+    } else {
+      btn.classList.add('dimmed');
+    }
+    btn.disabled=true;
+  });
+
+  // Feedback box
+  const fb=document.getElementById('feedback-box');
+  fb.style.display='block';
+  fb.className='feedback-box show '+(isCorrect?'correct':'wrong');
+
+  const fbIcon=document.getElementById('fb-icon');
+  const fbTitle=document.getElementById('fb-title');
+  const fbExp=document.getElementById('fb-explanation');
+
+  if(isCorrect){
+    fbIcon.textContent='✓';
+    fbTitle.textContent='Correct!';
+  } else {
+    fbIcon.textContent='✗';
+    fbTitle.textContent=`Incorrect — Correct answer: ${q.correctAnswer}`;
+  }
+  fbExp.textContent=q.explanation;
+
+  // Update live score
+  document.getElementById('live-score').textContent=score;
+
+  // Swap buttons
+  document.getElementById('btn-check').style.display='none';
+  const btnNext=document.getElementById('btn-next');
+  btnNext.className='btn btn-next';
+  btnNext.textContent=idx===questions.length-1?'See Results 🏁':'Next Question →';
+
+  // Scroll feedback into view
+  setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+});
+
+// ═══════════════════════════════════════════════
+//  NEXT
+// ═══════════════════════════════════════════════
+document.getElementById('btn-next').addEventListener('click',()=>{
+  idx++;
+  if(idx>=questions.length){
+    showResults();
+  } else {
+    renderQuestion();
+    // Scroll top of card
+    setTimeout(()=>document.querySelector('.cat-pill').scrollIntoView({behavior:'smooth',block:'start'}),50);
+  }
+});
+
+// ═══════════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════════
+function showResults(){
+  document.getElementById('quiz-wrap').style.display='none';
+  const res=document.getElementById('results');
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth'});
+
+  const total=questions.length;
+  const wrong=total-score;
+  const pct=Math.round((score/total)*100);
+
+  document.getElementById('r-score').innerHTML=`${score}<sub>/${total}</sub>`;
+  document.getElementById('r-pct').textContent=`${pct}%`;
+  document.getElementById('r-correct').textContent=score;
+  document.getElementById('r-wrong').textContent=wrong;
+  document.getElementById('r-pct2').textContent=pct+'%';
+
+  setTimeout(()=>{
+    document.getElementById('r-bar').style.width=pct+'%';
+  },100);
+
+  let icon,msg;
+  if(pct>=90){
+    icon='🏆';
+    msg='Outstanding performance! You have a masterful command of biology, histology, and parasitology. You are more than ready for this exam.';
+  } else if(pct>=75){
+    icon='🌟';
+    msg='Excellent work! Strong understanding across all sections. Review the questions you missed and you\'ll be perfectly prepared.';
+  } else if(pct>=60){
+    icon='💪';
+    msg='Good effort! You\'re solidly on track. Focus on the feedback explanations for any wrong answers — especially connective tissue, cell division, and parasitology.';
+  } else if(pct>=40){
+    icon='📚';
+    msg='Keep going! Go back to your notes on the topics where you struggled. The explanations provided for each question are your best study tool right now. Retake the quiz!';
+  } else {
+    icon='🔬';
+    msg='Every expert was once a beginner. Read the detailed explanations for each question carefully, then retake the quiz. You\'ve got this!';
+  }
+
+  document.getElementById('r-icon').textContent=icon;
+  document.getElementById('r-msg').textContent=msg;
+
+  // Topbar
+  document.getElementById('topbar-badge').textContent=`${pct}% — ${score}/${total}`;
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('prog-label').textContent='Quiz Complete';
+  document.getElementById('prog-pct').textContent='100%';
+}
+
+// ── Start ──
+initQuiz();
+</script>
+</body>
+</html>
